@@ -3,9 +3,14 @@
 BMS ECU yazilim projesi icin CPM, PERT ve Monte Carlo karsilastirmasi.
 AIE 501 Yazilim Proje Yonetimi - Vize Bildirisi
 
-Calistirma:  py bms_cizelge_analizi.py
-Ciktilar:    sonuclar.txt ve bildirideki Sekil 1-6'nin PNG dosyalari
-             (sekil_1_ag.png ... sekil_6_maliyet.png, ayni klasore yazilir)
+Calistirma:  Windows: py bms_cizelge_analizi.py | macOS/Linux: python3 bms_cizelge_analizi.py
+Gerekenler:  numpy, matplotlib (denendigi surumler: Python 3.15, NumPy 2.5, Matplotlib 3.11)
+Ciktilar:    sonuclar.txt ve sekil PNG dosyalari (ayni klasore yazilir)
+Bildirideki karsiliklari:
+             Sekil 1 = sekil_1_ag.png         Sekil 2 = sekil_2_histogram.png
+             Sekil 3 = sekil_3_s_egrisi.png   Sekil 4 = sekil_4_kritiklik.png
+             Sekil 5 = sekil_6_maliyet.png
+             sekil_5_duyarlilik.png'deki degerler bildiride Tablo IV olarak verilmistir.
 """
 import math
 import numpy as np
@@ -124,6 +129,12 @@ yaz(f"=== 3) MONTE CARLO (Beta-PERT, N={N}) ===")
 yaz(f"Ortalama: {T_mc.mean():.1f} | Std: {T_mc.std():.2f} | P50: {p(T_mc,50):.1f} | "
     f"P80: {p(T_mc,80):.1f} | P95: {p(T_mc,95):.1f} gun")
 yaz(f"Monte Carlo (ucgen dagilim)       : Ortalama {T_ucgen.mean():.1f} | P50 {p(T_ucgen,50):.1f} | P80 {p(T_ucgen,80):.1f}")
+yaz("PERT araliklarinin Monte Carlo orneklerinde kapsama duzeyi:")
+for nominal, z in [(68.3, 1), (95.4, 2), (99.7, 3)]:
+    alt, ust = T_pert - z * sigma_yol, T_pert + z * sigma_yol
+    kapsama = 100 * float(np.mean((T_mc >= alt) & (T_mc <= ust)))
+    yaz(f"  %{nominal}: [{alt:.1f} , {ust:.1f}] gun -> MC kapsama %{kapsama:.2f} "
+        f"(sapma {kapsama - nominal:+.2f} yuzde puan)")
 yaz("")
 yaz(f"=== 4) SOZLESME SURESI ({SOZLESME_SURESI} gun) ICINDE BITME OLASILIGI ===")
 yaz(f"CPM   : {'%100 (deterministik)' if T_cpm <= SOZLESME_SURESI else '%0'}")
